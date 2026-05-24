@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>图书馆智能管理系统AI版</title>
+    <style>
+        *{box-sizing:border-box;font-family: "Microsoft YaHei",sans-serif}
+        body{background:#f4f7fa;margin:0;padding:20px}
+        .box{max-width:500px;background:white;margin:40px auto;padding:30px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,0.08)}
+        .title{text-align:center;color:#2d8cf0;margin-bottom:25px}
+        .btn{width:100%;padding:12px;background:#2d8cf0;color:white;border:none;border-radius:8px;margin:8px 0;cursor:pointer;font-size:15px}
+        .btn:hover{background:#1b79d8}
+        .btn-gray{background:#666;}
+        input{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;outline:none}
+        input:focus{border-color:#2d8cf0}
+        .tab{display:flex;gap:10px;margin-bottom:20px}
+        .tab button{flex:1;padding:10px;border:none;border-radius:8px;background:#f5f5f5;cursor:pointer}
+        .tab button.active{background:#2d8cf0;color:white}
+        .panel{display:none}
+        .panel.show{display:block}
+        .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        #main{display:none}
+        table{width:100%;border-collapse:collapse;margin-top:15px}
+        td,th{border:1px solid #ddd;padding:10px;text-align:center}
+        th{background:#2d8cf0;color:white}
+
+        /* AI聊天样式 */
+        .ai-chat-box{
+            height: 300px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            overflow-y: auto;
+        }
+        .user-talk{
+            background: #2d8cf0;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin: 6px 0;
+            text-align: right;
+        }
+        .ai-talk{
+            background: #e8f2ff;
+            color: #333;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin: 6px 0;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+<!-- ===================== 主选择界面 ===================== -->
+<div id="index" class="box">
+    <h2 class="title">图书馆智能管理系统</h2>
+    <button class="btn" onclick="goAdmin()">管理员入口</button>
+    <button class="btn" onclick="goUser()">普通用户入口</button>
+    <button class="btn" onclick="openAiPage()">🤖 AI智能助手</button>
+</div>
+
+<!-- ===================== 管理员登录/注册 ===================== -->
+<div id="adminLogin" class="box panel">
+    <h2 class="title">管理员系统</h2>
+    <div class="tab">
+        <button class="active" onclick="switchAdmin('login')">登录</button>
+        <button onclick="switchAdmin('reg')">注册</button>
+    </div>
+    <div id="adminLoginForm" class="panel show">
+        <input id="adminUser" placeholder="管理员账号">
+        <input id="adminPwd" type="password" placeholder="密码">
+        <button class="btn" onclick="adminLogin()">登录</button>
+    </div>
+    <div id="adminRegForm" class="panel">
+        <input id="newAdminUser" placeholder="设置账号">
+        <input id="newAdminPwd" type="password" placeholder="设置密码">
+        <button class="btn" onclick="adminReg()">注册</button>
+    </div>
+    <button class="btn btn-gray" onclick="back()">返回</button>
+</div>
+
+<!-- ===================== 用户登录/注册 ===================== -->
+<div id="userLogin" class="box panel">
+    <h2 class="title">用户系统</h2>
+    <div class="tab">
+        <button class="active" onclick="switchUser('login')">登录</button>
+        <button onclick="switchUser('reg')">注册</button>
+    </div>
+    <div id="userLoginForm" class="panel show">
+        <input id="userName" placeholder="用户账号">
+        <input id="userPwd" type="password" placeholder="密码">
+        <button class="btn" onclick="userLogin()">登录</button>
+    </div>
+    <div id="userRegForm" class="panel">
+        <input id="regName" placeholder="设置账号">
+        <input id="regPwd" type="password" placeholder="设置密码">
+        <button class="btn" onclick="userReg()">注册</button>
+    </div>
+    <button class="btn btn-gray" onclick="back()">返回</button>
+</div>
+
+<!-- ===================== 管理员主界面 ===================== -->
+<div id="adminMain" class="box panel">
+    <h2 class="title">管理员控制台</h2>
+    <div class="menu">
+        <button class="btn" onclick="addBook()">录入图书</button>
+        <button class="btn" onclick="showBook()">查看图书</button>
+        <button class="btn" onclick="editBook()">修改图书</button>
+        <button class="btn" onclick="borrowBack()">借阅/归还</button>
+        <button class="btn" onclick="delBook()">删除图书</button>
+        <button class="btn" onclick="resetAdminPwd()">修改密码</button>
+    </div>
+    <button class="btn" onclick="openAiPage()">🤖 AI智能助手</button>
+    <button class="btn btn-gray" onclick="logout()">退出登录</button>
+    <div id="adminView"></div>
+</div>
+
+<!-- ===================== 用户主界面 ===================== -->
+<div id="userMain" class="box panel">
+    <h2 class="title">用户中心</h2>
+    <div class="menu">
+        <button class="btn" onclick="showBook()">查看图书</button>
+        <button class="btn" onclick="borrowBook()">借阅图书</button>
+        <button class="btn" onclick="backBook()">归还图书</button>
+    </div>
+    <button class="btn" onclick="openAiPage()">🤖 AI智能助手</button>
+    <button class="btn btn-gray" onclick="logout()">退出登录</button>
+    <div id="userView"></div>
+</div>
+
+<!-- ===================== AI智能助手页面 ===================== -->
+<div id="aiPage" class="box panel">
+    <h2 class="title">🤖 图书AI智能助手</h2>
+    <div class="ai-chat-box" id="aiChatContent"></div>
+    <input type="text" id="aiInputMsg" placeholder="输入问题咨询图书相关服务">
+    <button class="btn" onclick="sendAiMsg()">发送消息</button>
+    <button class="btn btn-gray" onclick="closeAiPage()">返回</button>
+</div>
+
+<script>
+// 全局数据
+let books = JSON.parse(localStorage.getItem('books') || '[]')
+let users = JSON.parse(localStorage.getItem('users') || '[]')
+let admin = JSON.parse(localStorage.getItem('admin') || '{"user":"admin","pwd":"123456"}')
+let currentPage = "index";
+
+// 页面切换
+function goAdmin(){
+    currentPage = "adminLogin";
+    show('adminLogin')
+}
+function goUser(){
+    currentPage = "userLogin";
+    show('userLogin')
+}
+function back(){
+    currentPage = "index";
+    show('index')
+}
+function show(id){
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'))
+    document.getElementById(id).classList.add('show')
+}
+
+// AI页面控制
+function openAiPage(){
+    show('aiPage');
+}
+function closeAiPage(){
+    show(currentPage);
+}
+
+// AI问答交互
+function sendAiMsg(){
+    let inputDom = document.getElementById("aiInputMsg");
+    let chatDom = document.getElementById("aiChatContent");
+    let msg = inputDom.value.trim();
+    if(!msg) return;
+
+    // 展示用户发言
+    chatDom.innerHTML += `<div class="user-talk">${msg}</div>`;
+    inputDom.value = "";
+    let reply = "";
+
+    // 智能语义回复
+    if(msg.includes("推荐") || msg.includes("好书") || msg.includes("图书")){
+        reply = "系统内现有书籍推荐：C语言程序设计，你也可以让管理员录入更多类目书籍哦";
+    }else if(msg.includes("借阅") || msg.includes("借书")){
+        reply = "普通用户可进入主页点击借阅图书，输入对应书籍编号即可完成借阅操作";
+    }else if(msg.includes("归还") || msg.includes("还书")){
+        reply = "选择归还图书功能，填写借出的图书编号，就能完成归还流程";
+    }else if(msg.includes("管理员") || msg.includes("管理功能")){
+        reply = "管理员可以录入、修改、删除图书，同时也能处理借阅归还相关业务";
+    }else if(msg.includes("密码") || msg.includes("登录")){
+        reply = "支持账号注册与登录，管理员可自主修改登录密码，保障系统使用安全";
+    }else if(msg.includes("你好") || msg.includes("帮助")){
+        reply = "您好！我可以为你解答图书借阅、书籍推荐、系统操作、账号管理相关问题";
+    }else{
+        reply = "暂时无法解答该问题，你可以询问借阅、归还、图书推荐、系统操作类问题";
+    }
+
+    // 展示AI回复
+    chatDom.innerHTML += `<div class="ai-talk">${reply}</div>`;
+    chatDom.scrollTop = chatDom.scrollHeight;
+}
+
+// 管理员模块
+function switchAdmin(t){
+    document.getElementById('adminLoginForm').classList.toggle('show',t==='login')
+    document.getElementById('adminRegForm').classList.toggle('show',t==='reg')
+}
+function adminReg(){
+    let u = document.getElementById('newAdminUser').value
+    let p = document.getElementById('newAdminPwd').value
+    if(!u||!p)return alert('请填写完整')
+    admin = {user:u,pwd:p}
+    localStorage.setItem('admin',JSON.stringify(admin))
+    alert('注册成功！请登录')
+    switchAdmin('login')
+}
+function adminLogin(){
+    let u = document.getElementById('adminUser').value
+    let p = document.getElementById('adminPwd').value
+    if(u===admin.user && p===admin.pwd){
+        localStorage.setItem('role','admin')
+        currentPage = "adminMain";
+        show('adminMain')
+    }else alert('账号或密码错误')
+}
+
+// 用户模块
+function switchUser(t){
+    document.getElementById('userLoginForm').classList.toggle('show',t==='login')
+    document.getElementById('userRegForm').classList.toggle('show',t==='reg')
+}
+function userReg(){
+    let n = document.getElementById('regName').value
+    let p = document.getElementById('regPwd').value
+    if(users.some(u=>u.name===n))return alert('账号已存在')
+    users.push({name,pwd:p})
+    localStorage.setItem('users',JSON.stringify(users))
+    alert('注册成功')
+    switchUser('login')
+}
+function userLogin(){
+    let n = document.getElementById('userName').value
+    let p = document.getElementById('userPwd').value
+    let f = users.find(u=>u.name===n&&u.pwd===p)
+    if(f){
+        localStorage.setItem('role','user')
+        currentPage = "userMain";
+        show('userMain')
+    }else alert('账号或密码错误')
+}
+
+// 退出登录
+function logout(){
+    localStorage.removeItem('role')
+    currentPage = "index";
+    show('index')
+}
+
+// 图书功能
+function addBook(){
+    let num=prompt('图书编号')
+    let name=prompt('书名')
+    let press=prompt('出版社')
+    let time=prompt('出版时间')
+    let stock=+prompt('库存')
+    books.push({num,name,press,time,stock,borrow:0})
+    localStorage.setItem('books',JSON.stringify(books))
+    alert('录入成功')
+}
+function showBook(){
+    let html='<table><tr><th>编号</th><th>书名</th><th>库存</th><th>状态</th></tr>'
+    books.forEach(b=>{
+        let s=b.borrow?'已借出':'可借阅'
+        html+=`<tr><td>${b.num}</td><td>${b.name}</td><td>${b.stock}</td><td>${s}</td></tr>`
+    })
+    html+='</table>'
+    document.getElementById('adminView').innerHTML=html
+    document.getElementById('userView').innerHTML=html
+}
+function borrowBook(){
+    let num=prompt('输入书号借阅')
+    let b=books.find(x=>x.num===num)
+    if(!b)return alert('未找到')
+    if(b.borrow)return alert('已借出')
+    b.borrow=1;b.stock--
+    localStorage.setItem('books',JSON.stringify(books))
+    alert('借阅成功')
+}
+function backBook(){
+    let num=prompt('输入书号归还')
+    let b=books.find(x=>x.num===num)
+    if(!b)return alert('未找到')
+    b.borrow=0;b.stock++
+    localStorage.setItem('books',JSON.stringify(books))
+    alert('归还成功')
+}
+function editBook(){
+    let num=prompt('输入要修改的书号')
+    let b=books.find(x=>x.num===num)
+    if(!b)return alert('未找到')
+    b.num=prompt('新编号',b.num)
+    b.name=prompt('新书名',b.name)
+    b.stock=+prompt('新库存',b.stock)
+    localStorage.setItem('books',JSON.stringify(books))
+    alert('修改成功')
+}
+function delBook(){
+    let num=prompt('输入删除书号')
+    books=books.filter(x=>x.num!==num)
+    localStorage.setItem('books',JSON.stringify(books))
+    alert('删除成功')
+}
+function borrowBack(){
+    let c=prompt('1借阅 2归还')
+    c==1?borrowBook():backBook()
+}
+function resetAdminPwd(){
+    let old=prompt('原密码')
+    if(old!==admin.pwd)return alert('密码错误')
+    let p1=prompt('新密码')
+    let p2=prompt('确认密码')
+    if(p1===p2){
+        admin.pwd=p1
+        localStorage.setItem('admin',JSON.stringify(admin))
+        alert('修改成功')
+    }else alert('不一致')
+}
+
+// 页面加载自动登录
+window.onload=()=>{
+    let r=localStorage.getItem('role')
+    if(r==='admin'){
+        currentPage = "adminMain";
+        show('adminMain')
+    }
+    if(r==='user'){
+        currentPage = "userMain";
+        show('userMain')
+    }
+}
+</script>
+</body>
+</html>
